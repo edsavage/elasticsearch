@@ -1,0 +1,13 @@
+{
+    "properties": {
+        "id": { "type": "keyword" },
+        "service": {
+            "properties": {
+                "name": {
+                    "type": "keyword",
+                    "fields": { "text": { "type": "text" } }
+                }
+            }
+        }
+    }
+}

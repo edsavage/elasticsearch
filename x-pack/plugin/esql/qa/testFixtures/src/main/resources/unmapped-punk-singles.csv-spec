@@ -92,3 +92,40 @@ avg_tx:double     | sum_tx:double | tx_count:long | rows:long | _index:keyword
 null              | null          | 0             | 2         | k8s_nonexistent
 null              | null          | 0             | 200       | k8s_unmapped
 ;
+
+// service.name.text is a text multi-field, mapped in unmapped_punk_multifield_mapped and unmapped (absent from _source) in
+// unmapped_punk_multifield_unmapped: a single-type PUNK like the aggregate_metric_double cases above, unlike its keyword parent
+// service.name, which is never a PUNK since keyword is already the type unmapped_fields="load" would give it. On a multi-node
+// cluster the mapped index's shard may not be on the coordinator, so this also covers elasticsearch#156438: a
+// PotentiallyUnmappedSingleTypeEsField reaching a remote data node must not reach transport unresolved.
+punkTextMultiFieldUnmappedElsewhereNoCast
+required_capability: optional_fields_warn_non_loadable_punk_combined
+
+SET unmapped_fields="load"\;
+FROM unmapped_punk_multifield_mapped, unmapped_punk_multifield_unmapped
+| KEEP id, service.name.text
+| SORT id
+;
+warning:Field [service.name.text] is unmapped in some indices and has no implicit conversion from KEYWORD; it is null in those indices
+
+id:keyword | service.name.text:text
+1          | topolvm
+2          | envoy
+3          | null
+4          | null
+;
+
+// Same shape, filtering directly on the unmapped multi-field across both indices (the elasticsearch#156438 repro query).
+punkTextMultiFieldWhereAcrossIndices
+required_capability: optional_fields_warn_non_loadable_punk_combined
+
+SET unmapped_fields="load"\;
+FROM unmapped_punk_multifield_mapped, unmapped_punk_multifield_unmapped
+| WHERE service.name.text == "topolvm"
+| KEEP id
+;
+warning:Field [service.name.text] is unmapped in some indices and has no implicit conversion from KEYWORD; it is null in those indices
+
+id:keyword
+1
+;

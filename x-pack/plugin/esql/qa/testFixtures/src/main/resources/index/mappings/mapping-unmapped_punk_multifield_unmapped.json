@@ -1,0 +1,6 @@
+{
+    "properties": {
+        "id": { "type": "keyword" },
+        "message": { "type": "keyword" }
+    }
+}

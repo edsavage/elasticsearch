@@ -232,6 +232,18 @@ public class CsvTestsDataLoader {
         // one column, while the bare scalar unmapped is an object here and stays fully unmapped (only its expansion can surface it).
         new TestDataset("unmapped_multi_mapped", "mapping-unmapped_multi_mapped.json", "unmapped_multi_mapped.csv"),
         new TestDataset("unmapped_multi_mapped_mixed", "mapping-unmapped_multi_mapped_mixed.json", "unmapped_multi_mapped_mixed.csv"),
+        // A keyword field with a non-keyword (text) multi-field, mapped here and unmapped in unmapped_punk_multifield_unmapped: the
+        // multi-field is a single-type PUNK (elasticsearch#156438), unlike the plain keyword parent.
+        new TestDataset(
+            "unmapped_punk_multifield_mapped",
+            "mapping-unmapped_punk_multifield_mapped.json",
+            "unmapped_punk_multifield_mapped.csv"
+        ),
+        new TestDataset(
+            "unmapped_punk_multifield_unmapped",
+            "mapping-unmapped_punk_multifield_unmapped.json",
+            "unmapped_punk_multifield_unmapped.csv"
+        ),
         // unmapped_source* family: indices used to test LOAD_ALL with arrays of data inside _source, synthetic source, _source includes
         // and _source excludes, _source disabled
         // Indices whose mapping JSON carries a top-level "_source" block (disabled, excludes, includes) are skipped by the data loader
